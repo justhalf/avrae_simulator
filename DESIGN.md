@@ -6,6 +6,8 @@ Make it easy to author an Avrae character, script, action, or spell, then test i
 
 The production site serves the app and its bundled runtime. Characters, scripts, game state, and transcripts stay in the browser. Avrae, Discord, and sheet-provider servers are outside the command runtime. The chat renderer loads browser-supported images directly from their URLs, including maps, portraits, and media supplied by commands or local records.
 
+For a browser tool that already has its own editor, [AUTOMATION_README.md](AUTOMATION_README.md) shows how to run an automation directly or reuse the Playtest worker. The full simulator is served from [`dist/`](dist/).
+
 ## Layout comparison
 
 | Design | Advantages | Costs |
@@ -27,6 +29,7 @@ Use the **tabbed workbench**. The primary testing loop is edit a record, open Pl
 | Automations | Author standalone action records, then assign them to one or more characters. | Use content identity for deduplication, with metadata and character links outside the payload. Preserve array order. Validate and export the original supported format. |
 | Spell Tome | Author and import spells using the Dashboard homebrew schema. Assign spells to a character's spellbook. | Preserve the spell payload and automation nodes. Test casting and slot changes through the command path. |
 | Scenarios | Save the current initiative state or replay a command sequence. | Distinguish restoring an end-state snapshot from replaying commands from their starting state. Track actor context and die faces where supported. Provide a built-in example. |
+| Settings | Choose the theme and Playtest display density. | Keep display preferences separate from character and server settings. |
 | Project | Filter the read-only checklist and search the source-derived command inventory. | Review verification and open work by feature, plus the availability of individual command paths. |
 
 Useful character additions include duplicating a build for comparisons, restoring resources quickly between playtests, inspecting native properties that do not yet have a field control, and choosing the active sheet independently of the chat persona. These make creating a test character less expensive than importing a new sheet for each variant.
@@ -43,23 +46,46 @@ Useful character additions include duplicating a build for comparisons, restorin
 
 ## Text command dispatch
 
-`engine/native_dispatch.py` creates a Disnake bot in the worker and never connects it to Discord. The registry accepts supported prefix paths from the pinned inventory. It reads command definitions from bundled cogs and uses the saved registry for Core, SheetManager, Lookup and the generated help command. Loading provider modules solely to discover commands would require system, spreadsheet and graphics packages that the worker does not use.
+Version 0.1.117 moved built-in text command resolution to Disnake. Each Playtest worker owns one [`PlaytestBot`](engine/native_dispatch.py). It never logs in to Discord or syncs slash commands. The [inventory](dist/fixtures/command-coverage.json) describes the pinned upstream registry across 15 cogs. Each command path counts once, regardless of how many aliases it has.
 
-Each dispatch gets its own Disnake context, message, argument cursor and error state. The local context carries the shared workspace, channel and dice across alias expansion and multiline steps. The bot resolves commands with `get_context`, invokes groups and leaves through `invoke` and counts the canonical path during command checks. The local error handler returns exceptions to the active invocation so selections, replay validation and alias diagnostics remain scoped to their original caller.
+| Inventory | Implemented | Partial | Missing | Out of scope | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prefix | 162 | 0 | 36 | 56 | 254 |
+| Slash | 0 | 0 | 13 | 5 | 18 |
 
-For new coverage, register the command in the inventory, reuse an upstream callback when its dependencies are available and use a family adapter for local services. Preserve the original raw argument tail for snippet and flag parsing. Update the registry checks in `checks/native_routing.py` and exercise the packaged worker before release.
+The worker registers prefix paths marked implemented or partial. Two local commands, `servalias deleteall` and `servsnippet deleteall`, bring the total to **164 registered paths** in v0.1.117. It reads the bundled cogs’ command declarations and uses saved definitions for Core, SheetManager, Lookup and generated help. This avoids loading provider dependencies just to discover commands.
+
+### From input to reply
+
+1. [`client.js`](dist/engine/client.js) queues requests. [`worker.js`](dist/engine/worker.js) loads Pyodide and both archives, then passes the operation and JSON to [`bridge.dispatch`](engine/bridge.py). One Python router retains the runtime and pending selections for that worker.
+2. [`Router.execute`](engine/router.py) checks for a response to a pending selection first. Otherwise `PlaytestBot.process_local` uses `get_context` to resolve the configured prefix or an Avrae mention. Built-ins take precedence. An unknown command name goes to the local alias handler, which enforces scope and dispatches expanded text again.
+3. Disnake’s `invoke` resolves groups and runs checks, argument parsing and callbacks. Fourteen paths use upstream callbacks directly, including `!r` and `!i next`. The other registered paths use adapters that receive the resolved command and preserve the remaining text for Avrae’s snippet and flag parsers. For example, `!import` offers a link to **Characters** for any input. `!update` confirms the active character without modifying the sheet.
+4. Each nested command gets its own Disnake context, argument cursor and error state. Command checks count the canonical path for `!commandstats`, so aliases such as `!r` contribute to `roll`. Errors return to the invocation that raised them. Alias expansions and multiline steps share the local session and dice. Multiline runs up to 20 commands, emits completed replies and waits one second before each subsequent command. The final client response includes replies already delivered through the progress callback. [Playtest](dist/js/chat.js) skips those when appending the final batch.
+5. [`Chooser`](engine/chooser.py) can suspend the invocation to resolve an ambiguous action or target. Buttons or numbered replies resume it in the same worker. The chooser checks that the relevant state still matches. A restored runtime cannot resume an outstanding prompt.
+
+### Where automations run
+
+The [sheet adapter](engine/sheet_routes.py) resolves `!a` and `!cast` for the selected character. The [initiative adapter](engine/initiative_routes.py) and [initiative handlers](engine/initiative_parity.py) resolve the acting combatant for `!i attack` and `!i cast`. Both paths use [shared resource handling](engine/character_commands.py) around Avrae’s `actionutils` runners. Effect buttons enter through `Router.interact` with the granting effect and its saved options.
+
+The worker returns messages, an encounter view in `state`, and serializable session data in `runtime`. The host applies explicit `characterHealthUpdates` to matching sheets, including authorized target sheets. It merges individual slot levels and counter changes. A scenario copy keeps its own resources. The [workflow editor](dist/workflow-editor/) edits payloads independently of execution.
+
+For changes to registration or command coverage, follow [the maintenance checks](AGENTS.md#command-routing-and-coverage).
 
 ## Verification
 
+### Historical checks
+
 The standalone Chromium proof ran Avrae v4.2.96 in Pyodide 0.27.7. It covered dice, a stateful attack and spell, a slot change, initiative advancement, a granted action, and removal of an initiative effect. Chromium opened it from a local HTML file and reported zero HTTP requests. The earlier native harness passed 115 tests with two expected failures. Those checks give a reference for the hosted workspace but are separate from hosted QA.
 
-The read-only tracker was verified against the offline Disnake command registry. It contains 254 text and 18 slash paths from the 15 installed cogs, including hidden and generated entries. Browser checks covered specific command help, Playtest panel scrolling, interactive character settings, sortable catalogs, and saving an edited spell effect in the locally bundled workflow editor.
+Earlier browser checks covered specific command help, Playtest panel scrolling, interactive character settings, sortable catalogs, and saving an edited spell effect in the locally bundled workflow editor.
 
 The initial browser preview opened the seven original tabs. Its nine-command Mending Spark replay reduced Sentinel from 16 HP to 9 HP, healed Sentinel to 17 HP, used one Aster spell slot, granted Spark Ward, and consumed that ward for 3 temporary HP. The inspector changed Sentinel from 17 HP to 14 HP. Capturing and loading the encounter restored a snapshot into a new channel. A newly saved alias produced an error that reached the acting persona's DM and remained after reload. The MapLib 8.4.34 fixture produced a 480 px image from OTFBM.
 
 Editor DOM tests covered character creation, edits, damage and resource changes, assignment, active character selection, duplication, restoration, and raw upstream character import. Automation editor tests covered group-by-content behavior, assignment, common tree changes, JSON and YAML, and spell tome forms. The browser test imported an action from YAML and a spell from Dashboard JSON, assigned both to Aster, and ran them for 4 and 5 temporary HP respectively. The spell spent a slot. Reimport kept one entry per payload and preserved the assignments. Browser testing also confirmed that a newly set server variable was limited to Campaign Lab.
 
-The exact previously delivered Prayer of Mending Dashboard fixture passed in the packaged WebAssembly runtime against the native CPython runner. At spell level 3 it performed five heals and at spell level 4 it performed six. Every step matched native embed title, fields, footer, HP, effects, actions, and slots. Overlapping wards with the same action name still need numbered selection.
+The Prayer of Mending Dashboard fixture passed in the packaged WebAssembly runtime against the native CPython runner. At spell level 3 it performed five heals and at spell level 4 it performed six. Every step matched native embed title, fields, footer, HP, effects, actions, and slots. That fixture covers successive wards. For overlapping grants with the same action name, Playtest now offers a choice and includes the effect and its parent combatant when available.
+
+### Current scope and release checks
 
 | Coverage boundary | Current scope |
 | --- | --- |
@@ -95,6 +121,8 @@ A browser run of Mending Spark took Sentinel from 16 HP to 9 and then 17, follow
 
 ## Release follow-through
 
-Use the tracker for behavior still being implemented or verified. Read [AGENTS.md](AGENTS.md) for review and release checks, including the scheduled maintenance workflow. Extensions include additional guided automation nodes, fuller character sheet round trips, numbered action selection, and mobile Safari and long-session testing. Native provider account access and its entitlement checks remain separate from local homebrew and imported records.
+Use the tracker for behavior still being implemented or verified. Read [AGENTS.md](AGENTS.md) for review and release checks, including the scheduled maintenance workflow. Extensions include additional guided automation nodes, fuller character sheet round trips, and mobile Safari and long-session testing. Native provider account access and its entitlement checks remain separate from local homebrew and imported records.
 
-Source references: [Avrae automation reference](https://avrae.readthedocs.io/en/latest/automation_ref.html), [Avrae aliasing API](https://avrae.readthedocs.io/en/latest/aliasing/api.html), [Pyodide Web Worker guide](https://pyodide.org/en/0.27.7/usage/webworker.html), [Avrae v4.2.96 source revision](https://github.com/avrae/avrae/tree/46f54842ac0a8eae2b5751491c3484ff11b5a6e0).
+## References
+
+[Avrae automation reference](https://avrae.readthedocs.io/en/latest/automation_ref.html), [Avrae aliasing API](https://avrae.readthedocs.io/en/latest/aliasing/api.html), [Pyodide Web Worker guide](https://pyodide.org/en/0.27.7/usage/webworker.html), [Avrae v4.2.96 source revision](https://github.com/avrae/avrae/tree/46f54842ac0a8eae2b5751491c3484ff11b5a6e0).

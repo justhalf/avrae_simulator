@@ -2,6 +2,8 @@
 
 A static browser workbench for local Avrae characters, scripts, actions, spells, and encounter testing. The command engine uses Avrae v4.2.96 (`46f54842ac0a8eae2b5751491c3484ff11b5a6e0`) with Pyodide 0.27.7 in a dedicated worker. The app serves the runtime from its own origin and keeps workspace data in the browser. Playtest displays browser-loadable images from any host, including maps, character portraits, embed images, thumbnails, and icons. The browser loads each image directly from its source. Playtest reserves space for images and thumbnails as soon as their dimensions are available and reuses recent sizes in the same tab. Click or tap a full-size embed image to open the viewer. Pinch or use the mouse wheel to zoom, and drag to pan.
 
+**For developers** · [Host the simulator](#run-locally) · [Run automations in another browser app](AUTOMATION_README.md) · [Understand the design](DESIGN.md)
+
 ## Display Showcase
 
 Open **Playtest**, choose **Display Showcase** from the Server menu and start at **#start-here**. Each built-in channel has a direct link, such as `#chat?showcase=embeds`. The server and its built-in channels are permanent. You can add, rename and delete your own channels there.
@@ -16,7 +18,7 @@ The compass beside the sample footer in **#embeds** comes from the embed’s `fo
 
 In the command box, press Enter for a new line on mobile and tap **Send** to run the command. On desktop, press Shift+Enter for a new line and Enter to send. The mobile behaviour applies at widths up to 840 pixels and on devices with a coarse primary pointer.
 
-Each command in `!multiline` or `!multi` displays its replies as it finishes. The next command starts one second later. History and scenario recordings keep the batch as one command.
+Playtest runs up to 20 commands in a `!multiline` or `!multi` message and displays each command’s replies as it finishes. The next command starts one second later. History and scenario recordings keep the batch as one command.
 
 Temporary notifications block taps on covered controls. Swipe a notification left or right to dismiss it, or wait for it to disappear.
 
@@ -45,7 +47,7 @@ Camp supplies"
 - **Players** sets Player or Dragonspeaker per simulated server. Use `!servsettings` to see the current lookup, stat roll, and critical damage settings. Dragonspeakers can edit those settings with the card's controls. Players can read the same summary. Use Lookup Settings to choose whether ambiguous matches use buttons or numbered replies. Private choices reach the issuing player’s Avrae DM. These roles are independent of sheet ownership and editor access. Players also saves optional local avatar URLs for `!avatar [player]`, independently of character portraits.
 - **Scripts** manages editable local aliases, snippets, and gvars. When an alias is too long to display inline, the Playtest reply links to its Scripts record. Long snippets and variables are downloadable as plain text. A changed alias that exists only in a scenario can be expanded in that transcript. The bundled [MapLib 8.4.36](https://avrae-maplib.justhalf.page/) includes `!map`, `!go`, `!move`, `!distance`, `!view`, `!se`, and `!tokenimport`. On reload, the simulator updates unchanged built-ins and adds new aliases when their names are free. Local edits and deletions are preserved.
 - **Automations** imports action YAML or JSON, edits workflows in the bundled editor, and tracks character assignments by exact content. Sort by name, activation, native list description, or assignment count.
-- **Spell Tome** imports Dashboard spell JSON, edits effects in the same workflow editor, and links spells to character spellbooks. Save a spell in a named local tome, then use **Details → Edit tome details** to add a description and thumbnail to its `!tome` card. Coverage tags identify implemented, partial, and reference automations.
+- **Spell Tome** imports Dashboard spell JSON, edits effects in the same workflow editor, and links spells to character spellbooks. Save a spell in a named local tome, then use **Details → Edit tome details** to add a description and thumbnail to its `!tome` card. The catalog marks automation coverage as complete, partial, or reference. See the [SRD catalog guide](engine/content/README.md) for the counts and manual steps.
 - **Scenarios** captures a checkpoint and its ordered commands. Select a row to edit one command in place, or use **Edit commands** to edit and reorder the sequence. Replay opens a fresh channel, uses recorded dice, and applies the selected delay. New recordings capture starting character resources, scoped selections, active tomes, and supported server settings, including stat rolls. Commands in a replay keep their script and variable edits inside the copy. Unchanged scripts still come from Scripts. Older recordings can restore only the state they captured. Workspace character deletions and copy invitations stop a replay at the affected command. Edit the saved commands to replay without them. An older alias or multiline step that mixes retired random generators and recorded dice stops without guessing which faces to use. Remove the retired call and review or clear that step’s dice. A scripted dice mismatch also stops at the affected command; a blank dice field still rolls normally.
 - **Project** contains the read-only checklist and searchable command inventory. Coverage uses the 2014 rules and excludes external sheet imports and refreshes, D&D Beyond, Workshop, 5.5e, external bestiaries, Natural Language Training, message deletion, command file uploads, reply references, inline dice rolling, and `!help` DM delivery or `-here`. Item packs, external tome subscriptions, player token generation, tutorials, and general rules, item, feat, class, and class feature lookups are out of scope. The `!randchar`, `!randname`, and `!name` commands are out of scope. Legacy item data stays in workspace backups. Playtest changes to authored sheets must save back to Characters. Partial entries describe remaining in-scope behavior. Individual `!help` output uses the same audit.
 - Use `!prefix` to see the server prefix. Dragonspeakers can set a new one, for example `!prefix ~`, after confirming. Use `@Avrae prefix !` to recover the default. DMs still use `!`; a scenario uses its recorded prefix and keeps changes inside the copy.
@@ -65,17 +67,31 @@ To see a full encounter, open **Scenarios → Mending Spark → Replay commands*
 
 ## Run locally
 
-Serve the included static files with `python3 -m http.server 8000 --directory dist`. Open [the simulator](http://localhost:8000/) in a browser. The worker loads Pyodide, Python packages and the Avrae adapter from the same origin. No Discord credentials or sheet provider accounts are required.
+To host the full app, serve [`dist/`](dist/) as the static site root. Its entry point is [`index.html`](dist/index.html). For a local test, run this from the repository root and open [the simulator](http://localhost:8000/).
+
+```sh
+python3 -m http.server 8000 --directory dist
+```
+
+The browser loads the worker, Pyodide, WebAssembly and Python archives over HTTP from the same origin. Preserve their relative paths. The server needs no Python application, Discord credentials or sheet provider accounts.
+
+If your app already has its own UI, see [AUTOMATION_README.md](AUTOMATION_README.md) for a direct automation preview and an encounter using the existing JavaScript client. Both examples run without the simulator tabs or workspace database.
 
 ## Command routing
 
-Playtest runs the pinned Disnake framework in the worker. Each text command goes through `Bot.get_context` and `Bot.invoke`. Disnake selects nested groups and aliases. If no built-in matches, the simulator evaluates local aliases and routes the result through the same bot. Multiline commands share the current workspace and receive independent invocation contexts.
+Since v0.1.117, Playtest uses Disnake to resolve built-in text commands, aliases and nested groups locally. A built-in such as `!r` takes precedence over a script with the same name. If the command name is unregistered, Playtest checks local aliases subject to its scope rules. The expanded text goes through the same dispatcher. The Project inventory also lists unavailable and excluded paths, including slash commands. See [how routing works](DESIGN.md#text-command-dispatch).
 
-The Project inventory determines which commands can be registered. Unmodified callbacks handle dice, chat utilities and several initiative commands. Other handlers use the same dispatcher and adapt the selected command to local sheets, encounters, interactive selections and replay. `!import` offers an Open Characters link for any input. `!update` replies with the normal confirmation for the active character and leaves sheet data unchanged. Neither command contacts an external provider.
+`!import` ignores its arguments and offers an **Open Characters** link. `!update` requires an active character and returns the usual confirmation without changing the sheet. Neither command contacts a provider.
 
 ## Source and checks
 
-The hosting entry point is `dist/index.html`. The static assets include the Python runtime and pinned dependency archive. Edit the simulator's Python adapter in `engine/` and refresh its worker archive with `python3 engine/build.py`. Run `npm test` to check the full packaged runtime, browser modules, command inventory, and archive contents. Use `node checks/run_bundled_runtime.mjs sheet_health_writeback` for a single suite. The separate native comparison in `checks/prayer.py` requires its original spell fixture and runtime. For architecture and the design comparison, see [DESIGN.md](DESIGN.md).
+| Location | Purpose |
+| --- | --- |
+| [`dist/engine/`](dist/engine/) | Browser client, worker, Pyodide runtime and two Python archives. |
+| [`engine/`](engine/) | Editable Python adapter, build script, content generators and notices. |
+| [`checks/`](checks/) | Regression tests, comparison tools and generators for command coverage and SRD actions. |
+
+Run `python3 engine/build.py` after editing adapter modules or the [packaged fixtures](engine/build.py). The build replaces `dist/engine/simulator-adapter.zip` and leaves the pinned Python dependencies in place. Run `npm test` to check archive contents, command coverage, browser modules and the bundled runtime. For a focused routing test, use `node checks/run_bundled_runtime.mjs native_routing`. The separate native comparison in [`checks/prayer.py`](checks/prayer.py) needs its original spell fixture and runtime.
 
 Upstream Avrae and Pyodide source and third-party notices are identified under `engine/notices/`. The MapLib fixture identifies the published source and version for its bundled scripts. The local sample object presets and empty spell-overlay catalog are identified in the pack.
 
