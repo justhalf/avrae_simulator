@@ -1,0 +1,18 @@
+# English SRD 5.1 catalog
+
+The simulator uses the 2014 rules and spells from SRD 5.1. The two fixture files contain spell metadata in native Dashboard JSON and monster stat blocks in the native Avrae compendium schema. They are local site assets.
+
+Spell names, rules text, components, and other static fields come from the CC SRD 5.1 Markdown transcription, pinned below. Class membership is taken directly from the official PDF's spell lists, which corrects transcription differences such as Eldritch Blast's class. Local spell automation covers a curated set. The `automationCoverage` field marks `reference`, `partial`, and `complete` entries. In the subset, choose legal targets and enforce range and components at the table. The partial entries state additional manual steps in their cast embeds. Monster action rolls cover straightforward weapon and spell-attack damage and direct save-for-half damage. Thirteen fixed two-attack Multiattacks compose their existing native attack nodes. Bandit Captain and Centaur also have melee and ranged routines. Use a single target for the routine or list a target for every attack in order. Stat-block text remains for alternative sequences, riders, movement, and alternate forms.
+
+See [catalog attribution](../../dist/fixtures/srd51-attribution.txt) and the [CC BY 4.0 license](../../dist/fixtures/srd51-CC-BY-4.0.txt).
+
+## Rebuild
+
+1. Obtain the [pinned Markdown transcription](https://github.com/palikhov/cc-srd5-1/tree/8319aa1c032f8f4c38321a6aeff118e90cdc66bd). Use its `cc-srd5.md` file. The script verifies its SHA-256 digest.
+2. Download the [official CC SRD 5.1 PDF](https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1.pdf). Its SHA-256 is `2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0`.
+3. Extract the original PDF's text with Poppler and run the generator.
+
+```sh
+pdftotext -raw SRD_CC_v5.1.pdf srd51-raw.txt
+python3 engine/content/build_srd51.py cc-srd5.md srd51-raw.txt
+```

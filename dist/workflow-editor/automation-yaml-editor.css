@@ -1,0 +1,47 @@
+#presti-app .pa-yaml-workbench {
+  min-width: 0;
+  --pa-yaml-key: light-dark(#075579, #91d7fd);
+  --pa-yaml-string: light-dark(#715015, #eed399);
+  --pa-yaml-tag: light-dark(#69449a, #d4b7ff);
+}
+#presti-app .pa-yaml-workbench .cm-editor {
+  height: clamp(18rem, 62dvh, 48rem);
+  color: var(--pp-ink);
+  background: var(--pp-code);
+}
+#presti-app .pa-yaml-workbench .cm-editor.cm-focused { outline: 1px solid var(--pp-blue); outline-offset: -1px; }
+#presti-app .pa-yaml-workbench .cm-scroller {
+  overflow: auto;
+  font: 13px/1.55 var(--pp-editor-mono);
+}
+#presti-app .pa-yaml-workbench .cm-content { padding-block: 6px; caret-color: var(--pp-ink); }
+#presti-app .pa-yaml-workbench .cm-cursor { border-left-color: var(--pp-ink); }
+#presti-app .pa-yaml-workbench .cm-gutters {
+  color: var(--pp-muted); background: var(--pp-bg); border-right: 1px solid var(--pp-line);
+}
+#presti-app .pa-yaml-workbench .cm-activeLine, #presti-app .pa-yaml-workbench .cm-activeLineGutter {
+  background: color-mix(in srgb, var(--pp-blue) 8%, transparent);
+}
+#presti-app .pa-yaml-workbench .pa-yaml-key { color: var(--pa-yaml-key); }
+#presti-app .pa-yaml-workbench .pa-yaml-string { color: var(--pa-yaml-string); }
+#presti-app .pa-yaml-workbench .pa-yaml-tag { color: var(--pa-yaml-tag); }
+#presti-app .pa-yaml-workbench .pa-yaml-comment { color: var(--pp-muted); font-style: italic; }
+#presti-app .pa-yaml-workbench .pa-yaml-punctuation { color: var(--pp-muted); }
+#presti-app .pa-yaml-workbench .cm-lintRange-error { background-color: color-mix(in srgb, var(--pp-error) 9%, transparent); }
+#presti-app .pa-yaml-workbench .cm-panels, #presti-app .pa-yaml-workbench .cm-tooltip {
+  color: var(--pp-ink); background: var(--pp-paper); border-color: var(--pp-line);
+}
+#presti-app .pa-yaml-workbench .cm-panel.cm-search, #presti-app .pa-yaml-native-find {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
+  padding: 5px 26px 5px 6px; font: 12px/1.4 system-ui, sans-serif;
+}
+#presti-app .pa-yaml-workbench .cm-search br { display: none; }
+#presti-app .pa-yaml-workbench .cm-search input:not([type="checkbox"]), #presti-app .pa-yaml-native-find input {
+  width: 11em; max-width: 100%; min-height: 25px; background: var(--pp-code); color: var(--pp-ink);
+}
+#presti-app .pa-yaml-workbench .cm-search button, #presti-app .pa-yaml-native-find button {
+  min-height: 25px; padding: 2px 5px; color: var(--pp-ink); background: var(--pp-paper); border-color: var(--pp-line);
+}
+#presti-app .pa-yaml-workbench .cm-search label { white-space: nowrap; font-weight: normal; }
+#presti-app .pa-yaml-workbench .cm-searchMatch { background: light-dark(#eed48a, #76591d); }
+#presti-app .pa-yaml-workbench .cm-searchMatch-selected { outline: 1px solid var(--pp-ink); }

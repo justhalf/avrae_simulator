@@ -1,0 +1,68 @@
+:root {
+    color-scheme: dark;
+    --pp-bg: #151827;
+    --pp-paper: #181b29;
+    --pp-code: #101322;
+    --pp-ink: #edf0fb;
+    --pp-muted: #a9b1cc;
+    --pp-line: #323750;
+    --pp-blue: #c9b8ff;
+    --pp-tint: #292640;
+    --pp-error: #ffadb4;
+    --pp-primary-ink: #221841;
+    --pp-space-2: 6px;
+    --pp-space-3: 10px;
+    --pp-editor-mono: var(--mono);
+    font: 100%/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+    --pp-bg: #f6f4fb;
+    --pp-paper: #fff;
+    --pp-code: #faf8fd;
+    --pp-ink: #221c34;
+    --pp-muted: #59516e;
+    --pp-line: #d4cde3;
+    --pp-blue: #6042a0;
+    --pp-tint: #f1eafa;
+    --pp-error: #972a3d;
+    --pp-primary-ink: #fff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--pp-paper); color: var(--pp-ink); }
+body { overflow-x: hidden; }
+[hidden] { display: none !important; }
+a { color: var(--pp-blue); }
+p, h1, h2, h3, h4 { margin: 0; }
+button, summary, select, input, textarea { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+button, select, input:not([type="checkbox"], [type="radio"]), textarea {
+    border: 1px solid var(--pp-line);
+    background: var(--pp-bg);
+    border-radius: 4px;
+    padding: 3px 7px;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--pp-blue); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button:hover:not(:disabled) { filter: brightness(1.18); }
+button.pp-primary { border-color: var(--pp-blue); background: var(--pp-blue); color: var(--pp-primary-ink); font-weight: 650; }
+:focus-visible { outline: 2px solid var(--pp-blue); outline-offset: 2px; }
+fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+#presti-app .pa-editor { padding: 0; }
+#presti-app .pa-heading { display: none; }
+#presti-app .pa-toolbar { position: relative; top: auto; }
+#presti-app .pa-workspace { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.25fr); }
+#presti-app .pp-mobile .pa-workspace { grid-template-columns: minmax(0, 1fr); }
+#presti-app .pa-value textarea,
+#presti-app .pa-choice-dialog textarea,
+#presti-app #auto-copy-text {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 4.5rem;
+    resize: vertical;
+}
+#presti-app #auto-yaml { inline-size: 100%; min-block-size: 28rem; }
+#presti-app .pa-yaml-workbench .cm-editor { inline-size: 100%; height: 28rem; }
+#presti-app .pa-editor .pa-dialog { max-height: min(85%, 42rem); }
+#presti-app .pa-editor .pa-error, #presti-app .pa-status { font-size: 12px; }

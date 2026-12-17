@@ -1,0 +1,5 @@
+Presti's Place automation editor source from the user's local checkout, commit 7114770.
+The Simulator mounts its editor, validates native payloads and stores drafts with the parent record.
+The workflow layout, control behavior, model, descriptions, diagnostics, and YAML editor come from Presti's Place.
+See JS-YAML-LICENSE and CODEMIRROR-LICENSES for dependency notices.
+The Simulator adds a guided editor control for native spell-slot references in Use counter.

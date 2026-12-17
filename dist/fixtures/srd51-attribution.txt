@@ -1,0 +1,9 @@
+SRD 5.1 catalog attribution
+
+This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+The English rules and stat-block text was adapted from Garrett Guillotte’s CC SRD 5.1 Markdown transcription, licensed under Creative Commons Attribution 4.0 International:
+https://github.com/palikhov/cc-srd5-1/tree/8319aa1c032f8f4c38321a6aeff118e90cdc66bd
+https://github.com/palikhov/cc-srd5-1/blob/8319aa1c032f8f4c38321a6aeff118e90cdc66bd/licensing/LICENSING.md
+
+Changes for this simulator include extracting part of the original work into JSON, removing internal navigation links, representing printable statistics in machine-readable form, and adapting spell, weapon, monster, and general combat actions into Avrae automation trees. The original spell lists were extracted from the official SRD 5.1 Creative Commons PDF. Some monster actions carry automated attack, damage, and saving throw rolls. Other actions and riders display their rules for manual resolution. The combat, Environment, Resting, Ability Checks, Spellcasting and Appendix PH-A condition reference cards paraphrase the official SRD 5.1 wording. Condition interactions, optional forms, and variant cases follow the table’s adjudication.

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Automation workflow</title>
+<link rel="stylesheet" href="./automation.css">
+<link rel="stylesheet" href="./automation-yaml-editor.css">
+<link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="../css/monospace.css">
+<script defer src="./codemirror-yaml.min.js"></script>
+<script type="module" src="./bootstrap.js"></script>
+</head>
+<body>
+<main id="presti-app"><div id="presti-surface">
+<section data-view="automation" data-automation-editor class="pa-editor" data-mode="editor" data-mobile-view="outline" hidden>
+<header class="pa-heading"><div><h1>Automation editor</h1></div><span id="auto-draft-state" class="pa-draft-state">Editor draft</span></header>
+<div class="pa-toolbar" role="group" aria-label="Automation controls">
+<div class="pa-toolbar-start"><details id="auto-file-menu" class="pa-file-menu"><summary>File <span aria-hidden="true">⌄</span></summary><div class="pa-file-actions"><button id="auto-import" type="button">Import YAML…</button><button id="auto-download" type="button">Download workflow YAML</button></div></details><div class="pa-history"><button id="auto-undo" type="button" aria-label="Undo automation change" title="Undo"><span aria-hidden="true">↶</span></button><button id="auto-redo" type="button" aria-label="Redo automation change" title="Redo"><span aria-hidden="true">↷</span></button></div></div>
+<div class="pa-views" role="group" aria-label="Automation view"><button type="button" data-auto-view="editor" aria-pressed="true">Editor</button><button type="button" data-auto-view="yaml" aria-pressed="false">YAML</button></div>
+<div class="pa-toolbar-end"><button id="auto-simplify" type="button" title="Remove fields set to Avrae’s defaults">Simplify</button><button id="auto-copy" class="pp-primary" type="button">Copy YAML</button></div>
+</div>
+<div class="pa-document-meta"><span id="auto-shape-label">Single action</span><span id="auto-step-count"></span><label id="auto-empty-format" hidden>Empty list contains <select id="auto-empty-kind"><option value="effects">Steps</option><option value="actions">Actions</option></select></label></div>
+<section id="auto-error" class="pa-error" aria-label="Automation issues" hidden><h2 id="auto-error-title" tabindex="-1">There is a problem</h2><div id="auto-error-list"></div><button id="auto-discard" type="button">Discard unfinished edits</button></section>
+<div id="auto-workspace" class="pa-workspace">
+<section id="auto-outline-pane" class="pa-outline-pane" aria-label="Workflow"><div class="pa-pane-header"><div><h2>Workflow</h2></div><div class="pa-outline-tools" role="group" aria-label="Workflow visibility"><button type="button" data-auto-expand="all">Expand all</button><button type="button" data-auto-expand="none">Collapse all</button></div></div><div id="auto-outline"></div></section>
+<section id="auto-inspector-pane" class="pa-inspector-pane" aria-label="Selected step settings"><button id="auto-back" class="pa-back" type="button">← Back to workflow</button><nav id="auto-breadcrumbs" class="pa-breadcrumbs" aria-label="Selected step path"></nav><fieldset id="auto-fields"><div id="auto-structure"></div></fieldset></section>
+</div>
+<section class="pa-source" aria-label="Workflow YAML source">
+<div class="pa-source-heading">
+  <label for="auto-yaml">Workflow YAML</label>
+  <div class="pa-indent-actions" role="group" aria-label="YAML source tools">
+    <button type="button" id="auto-source-find" title="Find in YAML (Ctrl+F or Command+F)">Find</button>
+    <button type="button" data-auto-indent="outdent" title="Outdent lines (Ctrl+[ or Command+[)" aria-keyshortcuts="Control+[ Meta+[">Outdent</button>
+    <button type="button" data-auto-indent="indent" title="Indent lines (Ctrl+] or Command+])" aria-keyshortcuts="Control+] Meta+]">Indent</button>
+  </div>
+  <p id="auto-indent-status" role="status">Select lines or place the cursor on one line to shift it.</p>
+</div>
+<textarea id="auto-yaml" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
+<div id="auto-source-host" hidden></div>
+<div class="pa-source-footer">
+  <details id="auto-problems"><summary>Problems <span id="auto-problem-count">0</span></summary>
+    <div id="auto-problem-list"></div>
+    <button type="button" id="auto-source-discard" hidden>Discard unfinished edits</button>
+  </details>
+  <span id="auto-source-position" aria-label="YAML cursor position">Ln 1, Col 1</span>
+</div>
+<p id="auto-source-note" class="pa-muted">Structured edits regenerate YAML formatting and comments.</p>
+</section>
+<p id="auto-status" class="pa-status" role="status" aria-live="polite"></p><input id="auto-file" type="file" accept=".yaml,.yml,.json,text/yaml,application/json" hidden>
+<details class="pa-help"><summary>How this editor works</summary><div><p>Use ↑ and ↓ to reorder siblings. Move to… or a desktop drag transfers a step and its branches. Copy to… starts immediately after the selected step. Read the workflow from top to bottom. Outcome branches belong to the step above them. Granted actions run when used; button callbacks run when pressed. Select a step to edit it, or use the Add button at the end of the branch you want to extend.</p><p>Use Save changes to save the edited workspace record. Remove a checkbox setting once. Undo restores its previous value. Press other delete buttons twice to confirm. Simplify removes optional fields that match Avrae’s defaults. Undo restores the original YAML. This editor preserves Avrae expressions. Avrae evaluates them when the action runs.</p><p><a href="https://avrae.readthedocs.io/en/stable/automation_ref.html" target="_blank" rel="noopener noreferrer">Avrae automation reference</a></p></div></details>
+<dialog id="auto-picker" class="pa-dialog" aria-labelledby="auto-picker-title" aria-describedby="auto-picker-context">
+  <div class="pa-dialog-header"><h2 id="auto-picker-title">Add step</h2><button type="button" data-auto-close aria-label="Close chooser">×</button></div>
+  <p id="auto-picker-context" class="pa-picker-context"></p>
+  <label class="pa-search-label" for="auto-picker-search">Search</label>
+  <input id="auto-picker-search" type="search" autocomplete="off" placeholder="Search steps">
+  <p id="auto-picker-results" class="pa-muted" role="status"></p>
+  <div id="auto-picker-options" class="pa-picker-options"></div>
+  <div class="pa-dialog-footer"><button type="button" data-auto-close>Cancel</button></div>
+</dialog>
+<dialog id="auto-choice-dialog" class="pa-dialog pa-choice-dialog" aria-labelledby="auto-choice-title">
+  <div class="pa-dialog-header"><h2 id="auto-choice-title"></h2><button type="button" data-auto-close aria-label="Close field editor">×</button></div>
+  <form id="auto-choice-form">
+    <label id="auto-choice-preset-row" class="pa-format-label">Value<select id="auto-choice-preset"></select></label>
+    <label id="auto-choice-text-row" class="pa-format-label"><span id="auto-choice-text-label"></span><textarea id="auto-choice-text" rows="2" spellcheck="false" aria-describedby="auto-choice-help"></textarea></label>
+    <p id="auto-choice-help" class="pa-muted"></p>
+    <div class="pa-dialog-footer"><button type="button" data-auto-close>Cancel</button><button type="submit" class="pp-primary" id="auto-choice-apply">Apply</button></div>
+  </form>
+</dialog>
+<dialog id="auto-examples-dialog" class="pa-dialog" aria-labelledby="auto-examples-title">
+  <div class="pa-dialog-header"><h2 id="auto-examples-title">Compendium examples</h2><button type="button" data-auto-close aria-label="Close examples">×</button></div>
+  <label class="pa-format-label" for="auto-example-select">Example<select id="auto-example-select"></select></label>
+  <p id="auto-example-description"></p>
+  <label id="auto-example-level-row" class="pa-format-label" hidden>Compendium level (-l)<select id="auto-example-level"></select></label>
+  <div id="auto-example-setup"></div>
+  <a id="auto-example-source" target="_blank" rel="noopener noreferrer">Open source gvar ↗</a>
+  <div class="pa-dialog-footer"><button type="button" data-auto-close>Cancel</button><button id="auto-load-example" class="pp-primary" type="button">Load example</button></div>
+  <p class="pa-muted">Undo restores your previous draft.</p>
+</dialog>
+<dialog id="auto-new-dialog" class="pa-dialog" aria-labelledby="auto-new-title"><div class="pa-dialog-header"><h2 id="auto-new-title">Start an automation</h2><button type="button" data-auto-close aria-label="Close new automation">×</button></div><p class="pa-picker-context">Choose a starting point, then customize every step.</p><fieldset class="pa-starters"><legend>Starting point</legend><label><input type="radio" name="auto-template" value="blank" checked><span><strong>Blank automation</strong><small>Start with a target group and add your own steps.</small></span></label><label><input type="radio" name="auto-template" value="attack"><span><strong>Attack with damage</strong><small>Choose targets → attack roll → damage on hit.</small></span></label><label><input type="radio" name="auto-template" value="save"><span><strong>Saving throw</strong><small>Choose targets → Dexterity save → damage on failure.</small></span></label></fieldset><label class="pa-format-label" for="auto-shape">Output format<select id="auto-shape"><option value="action">Single action</option><option value="actions">Action list</option><option value="effects">Effect array</option></select></label><p class="pa-muted">Press Use starter twice to replace this draft. You can Undo the replacement.</p><div class="pa-dialog-footer"><button type="button" data-auto-close>Cancel</button><button id="auto-new" class="pp-primary" data-auto-delete data-confirm-title="Press again to replace this draft; click elsewhere to cancel" data-confirm-message="Press Use starter again to replace this draft." type="button" aria-label="Use starter"><span class="pa-confirm-idle">Use starter</span><span class="pa-confirm-active" aria-hidden="true">Confirm</span></button></div></dialog>
+<dialog id="auto-copy-node-dialog" class="pa-dialog" aria-labelledby="auto-copy-node-title" aria-describedby="auto-copy-node-source">
+  <div class="pa-dialog-header">
+    <h2 id="auto-copy-node-title">Copy to a branch</h2>
+    <button type="button" data-auto-close aria-label="Close destination chooser">×</button>
+  </div>
+  <p id="auto-copy-node-source" class="pa-picker-context"></p>
+  <label class="pa-search-label" for="auto-copy-node-search">Find a branch</label>
+  <input id="auto-copy-node-search" type="search" autocomplete="off" placeholder="Search branch or step name">
+  <button id="auto-transfer-outside" class="pa-shortcut" type="button" hidden></button>
+  <div id="auto-copy-node-options" class="pa-picker-options pa-copy-node-options" role="group" aria-label="Destination branches"></div>
+  <div id="auto-copy-node-position-box" hidden>
+    <label class="pa-format-label" for="auto-copy-node-position">Position
+      <select id="auto-copy-node-position"></select>
+    </label>
+    <p id="auto-copy-node-preview" class="pa-muted" aria-live="polite"></p>
+  </div>
+  <p id="auto-copy-node-error" class="pa-field-error" role="alert"></p>
+  <div class="pa-dialog-footer">
+    <button type="button" data-auto-close>Cancel</button>
+    <button id="auto-confirm-copy-node" class="pp-primary" type="button" aria-describedby="auto-copy-node-preview" disabled>Copy here</button>
+  </div>
+</dialog>
+<dialog id="auto-copy-dialog" class="pa-dialog" aria-labelledby="auto-copy-title"><form method="dialog" class="pa-dialog-header"><h2 id="auto-copy-title">Copy automation YAML</h2><button aria-label="Close copy dialog">×</button></form><p>Select and copy the text below.</p><textarea id="auto-copy-text" rows="14" readonly aria-label="YAML to copy"></textarea></dialog>
+</section>
+</div></main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151824">
+  <meta name="description" content="A local Avrae workbench for editing characters, building automations, and playtesting encounters.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; img-src 'self' data: blob: http: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Avrae Simulator</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/chat.css">
+  <link rel="stylesheet" href="./css/characters.css">
+  <link rel="stylesheet" href="./css/scripts.css">
+  <link rel="stylesheet" href="./css/automations.css">
+  <link rel="stylesheet" href="./css/tracker.css">
+  <link rel="stylesheet" href="./css/scenarios.css">
+  <link rel="stylesheet" href="./css/monospace.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to workspace</a>
+  <header class="app-header">
+    <div class="app-head-inner">
+      <a class="brand" href="#chat" aria-label="Avrae Simulator v0.1.117, Playtest">
+        <span class="brand-mark" aria-hidden="true"><span>A</span></span>
+        <span class="brand-title">Avrae <strong>Simulator</strong><small class="brand-version" aria-label="Simulator version 0.1.117">v0.1.117</small></span>
+      </a>
+      <nav class="app-nav" aria-label="Workbench">
+        <a href="#chat" data-view="chat">Playtest</a>
+        <a href="#characters" data-view="characters">Characters</a>
+        <a href="#players" data-view="players">Players</a>
+        <a href="#scripts" data-view="scripts">Scripts</a>
+        <a href="#automations" data-view="automations">Automations</a>
+        <a href="#tome" data-view="tome">Spell Tome</a>
+        <a href="#scenarios" data-view="scenarios">Scenarios</a>
+        <a href="#tracker" data-view="tracker">Project</a>
+      </nav>
+      <div class="head-actions">
+        <span class="local-status" data-engine-state="starting" role="status"><span class="status-light" aria-hidden="true"></span><span id="runtime-status">Starting Avrae…</span></span>
+        <a class="button button-quiet settings-link" href="#settings" data-view="settings">Settings</a>
+        <details class="workspace-menu">
+          <summary class="button button-quiet">Workspace</summary>
+          <div class="menu-surface">
+            <span class="menu-title">Workspace backup</span>
+            <button id="export-workspace" type="button">Export all local data</button>
+            <button id="import-workspace" type="button">Restore from a backup</button>
+            <input id="workspace-file" type="file" accept="application/json,.json" hidden>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main id="view" class="workspace-view" tabindex="-1">
+    <div class="initial-message" role="status">Opening local workspace…</div>
+  </main>
+  <div id="notices" class="notices" role="status" aria-live="polite"></div>
+</body>
+</html>

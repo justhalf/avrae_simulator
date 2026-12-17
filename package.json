@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "python3 checks/build_coverage_inventory_sync.py && node --test checks/*.mjs"
+  }
+}

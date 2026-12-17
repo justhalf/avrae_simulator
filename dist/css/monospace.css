@@ -1,0 +1,11 @@
+/* Shared by the workbench and the embedded workflow editor. */
+:root {
+  --mono: Consolas, ui-monospace, monospace;
+}
+
+code, pre, kbd, samp, .mono,
+textarea, [contenteditable="true"], [contenteditable="plaintext-only"],
+input:is(:not([type]), [type=""], [type="text"], [type="search"], [type="number"],
+         [type="url"], [type="email"], [type="tel"], [type="password"]) {
+  font-family: var(--mono);
+}

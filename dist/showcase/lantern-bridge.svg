@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title desc">
+  <title id="title">Lantern Bridge</title>
+  <desc id="desc">Eight columns by five rows. Aster in C3 and Sentinel in D3 face a Warden in F3 on a stone bridge over the river.</desc>
+  <defs>
+    <linearGradient id="river">
+      <stop stop-color="#0b2234"/><stop offset=".38" stop-color="#0e5964"/><stop offset=".51" stop-color="#15777b"/><stop offset=".65" stop-color="#115163"/><stop offset="1" stop-color="#0b2234"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="0" y2="1">
+      <stop stop-color="#566579"/><stop offset=".5" stop-color="#78818a"/><stop offset="1" stop-color="#405166"/>
+    </linearGradient>
+    <linearGradient id="path" x2="0" y2="1">
+      <stop stop-color="#3a3a3a"/><stop offset=".5" stop-color="#8f785b"/><stop offset="1" stop-color="#343337"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2="0" y2="1">
+      <stop stop-color="#051323" stop-opacity=".95"/><stop offset="1" stop-color="#051323" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fff8af"/><stop offset=".14" stop-color="#ffb232" stop-opacity=".92"/>
+      <stop offset=".49" stop-color="#ff8c17" stop-opacity=".34"/><stop offset="1" stop-color="#ff8c17" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" r=".66">
+      <stop offset=".52" stop-color="#010e21" stop-opacity="0"/><stop offset="1" stop-color="#010e21" stop-opacity=".7"/>
+    </radialGradient>
+    <pattern id="tiles" width="146" height="89" patternUnits="userSpaceOnUse">
+      <g fill="#d6dbe2" fill-opacity=".09" stroke="#253646" stroke-width="2.2" stroke-opacity=".63">
+        <path d="M0 0h72v36l-6 6H0zM72 0h74v42H66l6-6z"/>
+        <path d="M-3 42h36v47H-3M33 42h68l7 6v41H33zM101 42h48v47h-41V48z"/>
+      </g>
+      <path d="M4 3h65M76 3h64M3 45h25M37 45h57M111 45h31" stroke="#fff" stroke-opacity=".27" stroke-width="2"/>
+      <path d="M4 35l15-4-4 8M105 6l-6 16 14-6M45 66l36-9-25 13M126 80l22-7" fill="#253646" opacity=".25"/>
+    </pattern>
+    <pattern id="parapet" width="56" height="22" patternUnits="userSpaceOnUse">
+      <rect width="56" height="22" rx="3" fill="#45526a" stroke="#142236" stroke-width="3"/>
+      <path d="M3 6h50" stroke="#a4adac" stroke-width="5"/>
+      <path d="M4 17h48" stroke="#253349" stroke-width="5"/>
+    </pattern>
+    <g id="flow" fill="none" stroke-linecap="round" stroke="#87ecde">
+      <path d="M0 0c-22 48 16 68 8 98s2 50 14 62M30-10C10 54 62 64 58 119" opacity=".15" stroke-width="11"/>
+      <path d="M13 3c-12 29 2 56 7 65m1 6 2 8m-4 38 4 16M46 34c19 40 34 59 26 90" opacity=".38" stroke-width="3"/>
+      <path d="M-5 73l-1 8m39-29 2 5m2 3 1 1m31 66-2 6m-3 7-1 2" opacity=".8" stroke-width="4"/>
+    </g>
+    <g id="rocks">
+      <path d="M-48 6l21-22 24 4 15-24 29 11L54 8 29 36-7 24-39 28z" fill="#132d39"/>
+      <path d="M-42 2l18-18 18 4 6 18-19 11-16-6zM-2-6l14-31 26 9 9 24-18 21-19-4z" fill="#495967"/>
+      <path d="M-42 2l18-18 18 4-22 9zM-2-6l14-31 26 9-17 6-9 17z" fill="#899694"/>
+      <path d="M21 24l17-11 11 15-14 6zM-3 32l-11-6 9-5 10 4z" fill="#697b7f"/>
+    </g>
+    <path id="frond" d="M-10-5l-9-18 10 3-2-20 6 3 6-20 10 34-5-2 7 17-11 11z"/>
+    <g id="bough">
+      <use xlink:href="#frond"/><use xlink:href="#frond" transform="rotate(45)"/><use xlink:href="#frond" transform="rotate(90)"/><use xlink:href="#frond" transform="rotate(135)"/>
+      <use xlink:href="#frond" transform="rotate(180)"/><use xlink:href="#frond" transform="rotate(225)"/><use xlink:href="#frond" transform="rotate(270)"/><use xlink:href="#frond" transform="rotate(315)"/>
+    </g>
+    <g id="fir">
+      <circle cy="11" r="52" fill="#061a24" opacity=".76"/>
+      <use xlink:href="#bough" fill="#103339"/>
+      <use xlink:href="#bough" fill="#1f5150" transform="translate(0 -6) rotate(26) scale(.85)"/>
+      <use xlink:href="#bough" fill="#357568" transform="translate(0 -9) rotate(60) scale(.61)"/>
+      <use xlink:href="#bough" fill="#639677" transform="translate(0 -12) rotate(34) scale(.32)"/>
+    </g>
+    <g id="grove">
+      <use xlink:href="#fir" transform="translate(36 55) scale(1.37)"/>
+      <use xlink:href="#fir" transform="translate(113 16) rotate(16) scale(.95)"/>
+      <use xlink:href="#fir" transform="translate(127 100) rotate(-15) scale(1.16)"/>
+      <use xlink:href="#fir" transform="translate(203 73) rotate(-6) scale(.82)"/>
+      <use xlink:href="#fir" transform="translate(28 145) scale(.77)"/>
+    </g>
+    <g id="lamp">
+      <rect x="-25" y="-22" width="50" height="53" rx="6" fill="#192736"/>
+      <rect x="-24" y="-24" width="48" height="48" rx="6" fill="#6b685d" stroke="#b39467" stroke-width="3"/>
+      <circle r="92" fill="url(#halo)"/>
+      <path d="M0-20L17-10V10L0 20-17 10V-10z" fill="#ffac26" stroke="#653611" stroke-width="4"/>
+      <circle r="11" fill="#fff9b3" stroke="#ffd059" stroke-width="3"/>
+      <circle r="6" fill="white"/>
+    </g>
+    <path id="grid" d="M120 0v600M240 0v600M360 0v600M480 0v600M600 0v600M720 0v600M840 0v600M0 120h960M0 240h960M0 360h960M0 480h960"/>
+    <g id="token">
+      <circle cy="6" r="50" fill="#051120" opacity=".6"/>
+      <circle r="49" fill="#101d32" stroke="#061121" stroke-width="3"/>
+      <circle r="44" fill="currentColor" stroke="#fff" stroke-width="3"/>
+      <path d="M-42 0a42 42 0 0 1 84 0Q2-23-42 0" fill="white" opacity=".18"/>
+      <circle r="37" fill="none" stroke="white" stroke-width="2" stroke-opacity=".39"/>
+    </g>
+  </defs>
+  <!-- River and banks -->
+  <rect width="960" height="600" fill="url(#river)"/>
+  <use xlink:href="#flow" transform="translate(328 -25) rotate(12)"/>
+  <use xlink:href="#flow" transform="translate(426 0) rotate(5)"/>
+  <use xlink:href="#flow" transform="translate(564 -15) scale(-1 1.35)"/>
+  <use xlink:href="#flow" transform="translate(581 42) scale(.82)"/>
+  <use xlink:href="#flow" transform="translate(306 438) rotate(-19)"/>
+  <use xlink:href="#flow" transform="translate(438 433) rotate(-7)"/>
+  <use xlink:href="#flow" transform="translate(603 444) scale(-1 1.3)"/>
+  <use xlink:href="#flow" transform="translate(620 452) rotate(-4)"/>
+  <g fill="#234237" stroke-linejoin="round" stroke="#448781" stroke-width="13">
+    <path d="M-12-14H291l21 77-48 51 7 85 10 190-12 42 57 90-15 96H-12z"/>
+    <path d="M979-14H699l-12 70-46 38 32 77 6 255 31 71-54 73 8 46H979z"/>
+  </g>
+  <use xlink:href="#rocks" transform="translate(281 48) rotate(64)"/>
+  <use xlink:href="#rocks" transform="translate(246 126) rotate(-60) scale(.82)"/>
+  <use xlink:href="#rocks" transform="translate(684 38) rotate(-58)"/>
+  <use xlink:href="#rocks" transform="translate(649 113) rotate(67) scale(.79)"/>
+  <use xlink:href="#rocks" transform="translate(273 459) rotate(65)"/>
+  <use xlink:href="#rocks" transform="translate(311 548) rotate(-64)"/>
+  <use xlink:href="#rocks" transform="translate(691 472) rotate(65) scale(.8)"/>
+  <use xlink:href="#rocks" transform="translate(661 566) rotate(-62) scale(1.2)"/>
+  <use xlink:href="#grove" transform="translate(-4 -14) scale(1.17)"/>
+  <use xlink:href="#grove" transform="translate(965 -16) scale(-1.14 1.14)"/>
+  <use xlink:href="#grove" transform="translate(-14 631) scale(1.3 -1.3)"/>
+  <use xlink:href="#grove" transform="translate(961 616) scale(-1.12 -1.12)"/>
+  <use xlink:href="#fir" transform="translate(78 184) scale(.88)"/>
+  <use xlink:href="#fir" transform="translate(761 148) scale(1.2)"/>
+  <use xlink:href="#fir" transform="translate(193 426) scale(.86)"/>
+  <use xlink:href="#fir" transform="translate(845 421) scale(.99)"/>
+  <use xlink:href="#rocks" transform="translate(171 193) rotate(18) scale(.73)"/>
+  <use xlink:href="#rocks" transform="translate(867 217) rotate(-25) scale(.7)"/>
+  <use xlink:href="#rocks" transform="translate(76 404) rotate(-7) scale(.81)"/>
+  <use xlink:href="#rocks" transform="translate(757 426) rotate(-10) scale(.7)"/>
+  <!-- Road, piers, and flagstones -->
+  <path d="M0 205l128 33 118-24 470-1 131 41 113-57v158l-118 23-113 4H233l-117-24L0 386z" fill="url(#path)"/>
+  <path d="M32 244l47 7-39 6m43 18 62-15-26 19m35 65 32-22-1 18m-122 2 30-22-12 18m134-57-54-10 40-8m610 1-63 3 18-14m97 60-23-29 62 7m-122 58-33-16 30-6m104-56 19-17 11 14" fill="#ccb994" opacity=".44"/>
+  <rect x="256" y="419" width="448" height="86" fill="url(#shadow)"/>
+  <path d="M230 178h500v251l-124 11-26 18-23-18H403l-23 18-26-18-124-11z" fill="#1a2939"/>
+  <rect x="230" y="186" width="500" height="228" fill="url(#stone)"/>
+  <rect x="230" y="186" width="500" height="228" fill="url(#tiles)"/>
+  <rect x="230" y="176" width="500" height="22" fill="url(#parapet)"/>
+  <rect x="230" y="396" width="500" height="22" fill="url(#parapet)"/>
+  <rect x="230" y="196" width="500" height="33" fill="url(#shadow)" opacity=".5"/>
+  <use xlink:href="#lamp" x="287" y="186"/><use xlink:href="#lamp" x="673" y="186"/>
+  <use xlink:href="#lamp" x="287" y="407"/><use xlink:href="#lamp" x="673" y="407"/>
+  <rect width="960" height="600" fill="url(#shade)"/>
+  <!-- Square grid with high-contrast coordinates -->
+  <use xlink:href="#grid" stroke="#02101a" stroke-opacity=".58" stroke-width="5"/>
+  <use xlink:href="#grid" stroke="#e1fcff" stroke-opacity=".63" stroke-width="2"/>
+  <path d="M0 0h960v42H42v558H0z" fill="#071426" opacity=".8"/>
+  <g fill="#f1faff" font-family="DejaVu Sans, sans-serif" text-anchor="middle" font-weight="bold" font-size="32">
+    <text y="33" x="60">A</text><text y="33" x="180">B</text><text y="33" x="300">C</text><text y="33" x="420">D</text>
+    <text y="33" x="540">E</text><text y="33" x="660">F</text><text y="33" x="780">G</text><text y="33" x="900">H</text>
+    <text x="21" y="72">1</text><text x="21" y="192">2</text><text x="21" y="312">3</text><text x="21" y="432">4</text><text x="21" y="552">5</text>
+    <g font-size="55" transform="translate(0 300)">
+      <g transform="translate(300 0)" color="#196ccf"><use xlink:href="#token"/><text y="20">A</text></g>
+      <g transform="translate(420 0)" color="#efa825"><use xlink:href="#token"/><text y="20" fill="#261703">S</text></g>
+      <g transform="translate(660 0)" color="#b01c42"><use xlink:href="#token"/><text y="20">W</text></g>
+    </g>
+  </g>
+</svg>
