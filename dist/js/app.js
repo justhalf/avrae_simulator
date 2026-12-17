@@ -1,6 +1,7 @@
 import {showcaseRoom, showcaseServerId} from "./showcase-rooms.js";
 import {initialWorkspace, normalizeWorkspace, storage, upgradeAutomationNodes, upgradeLegacyGvars, WorkspaceConflict} from "./store.js";
 import {installAttackCompendium, installSRD} from "./srd-catalog.js";
+import {installMapLib} from "./map-pack.js";
 import {bindToast} from "./toast.js";
 
 const outlet = document.querySelector("#view");
@@ -244,31 +245,6 @@ backup.onchange = async () => {
   }
 };
 
-async function installBundledScripts() {
-  if (state.installedPacks.maplib) return;
-  try {
-    const response = await fetch(new URL("../fixtures/map-pack.json", import.meta.url));
-    if (!response.ok) return;
-    const pack = await response.json();
-    if (!Array.isArray(pack.scripts)) return;
-    const owner = state.users[0]?.id;
-    const ident = script => script.kind === "gvar" ? String(script.address).toLowerCase() : `${script.kind}:${String(script.name).toLowerCase()}`;
-    const existing = new Set(state.scripts.map(ident));
-    for (const item of pack.scripts) {
-      if (!existing.has(ident(item))) {
-        state.scripts.push({...item, id: item.id || app.id(),
-          ownerId: item.builtIn ? item.ownerId : item.ownerId ?? (item.scope === "user" ? owner : undefined)});
-        existing.add(ident(item));
-      }
-    }
-    state.installedPacks.maplib = pack.version || true;
-    await app.save();
-    app.refreshScripts();
-  } catch (error) {
-    console.info("Bundled map scripts were not installed.", error.message);
-  }
-}
-
 if (recovery) {
   // Keep navigation and background installers away from an unreadable workspace.
   document.querySelector(".app-header").hidden = true;
@@ -296,8 +272,12 @@ if (recovery) {
   } catch (error) {
     notice(`Bundled attack compendium could not load. ${error.message}`, "error");
   }
+  try {
+    catalogInstalled = await installMapLib(state) || catalogInstalled;
+  } catch (error) {
+    notice(`Bundled MapLib scripts could not load. ${error.message}`, "error");
+  }
   const upgradedNodes = state.installedPacks.srd51Catalog === 3 && upgradeAutomationNodes(state);
   if (catalogInstalled || upgradedNodes || upgradedGvars) await app.save().catch(() => {});
   render(...readRoute());
-  installBundledScripts();
 }

@@ -66,7 +66,7 @@ The exact previously delivered Prayer of Mending Dashboard fixture passed in the
 | Settings commands | Native `!csettings` cosmetic and gameplay menus, a `!servsettings` summary and its Dragonspeaker controls, and scoped `!svar` behavior. Inline rolling is out of scope. |
 | Character generation | Create sheets in Characters and roll server-configured ability scores with `!rollstats`. `!randchar`, `!randname`, and its `!name` alias are out of scope. |
 | Excluded catalogs | Item packs, external tome subscriptions, player token generation, general rules lookups, item and feat lookups, class and class feature lookups, and backgrounds beyond Acolyte. Older backups and scenarios can still be loaded. |
-| Map fixtures | MapLib 8.4.34, local `!map`, `!go`, `!move`, and `!distance` entries, and bundled gvar dependencies or local preset stand-ins. OTFBM renders map images. The browser smoke exercised `!map`. |
+| Map fixtures | MapLib 8.4.36 includes `!map`, `!go`, `!move`, `!distance`, `!view`, `!se`, and `!tokenimport` with local gvars and preset stand-ins. OTFBM renders map images. Startup checks the saved source hash before updating a built-in script and respects deleted entries. |
 | Native data providers | Local sheets, imported records, and homebrew are usable without provider accounts. Official provider entitlement checks are separate. |
 
 The Project tab contains acceptance checks for all workstreams. Before marking a task Verified, record what was exercised there. Useful release checks include:
