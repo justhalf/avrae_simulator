@@ -2,7 +2,7 @@
 
 A static browser workbench for local Avrae characters, scripts, actions, spells, and encounter testing. The command engine uses Avrae v4.2.96 (`46f54842ac0a8eae2b5751491c3484ff11b5a6e0`) with Pyodide 0.27.7 in a dedicated worker. The app serves the runtime from its own origin and keeps workspace data in the browser. Playtest displays browser-loadable images from any host, including maps, character portraits, embed images, thumbnails, and icons. The browser loads each image directly from its source. Playtest reserves space for images and thumbnails as soon as their dimensions are available and reuses recent sizes in the same tab. Click or tap a full-size embed image to open the viewer. Pinch or use the mouse wheel to zoom, and drag to pan.
 
-**For developers** · [Host the simulator](#run-locally) · [Run automations in another browser app](AUTOMATION_README.md) · [Understand the design](DESIGN.md)
+**For developers** · [Host the simulator](#run-locally) · [Copy the automation API and demo](automation/) · [Browser integration guide](AUTOMATION_README.md) · [Understand the design](DESIGN.md)
 
 ## Display Showcase
 
@@ -75,7 +75,7 @@ python3 -m http.server 8000 --directory dist
 
 The browser loads the worker, Pyodide, WebAssembly and Python archives over HTTP from the same origin. Preserve their relative paths. The server needs no Python application, Discord credentials or sheet provider accounts.
 
-If your app already has its own UI, see [AUTOMATION_README.md](AUTOMATION_README.md) for a direct automation preview and an encounter using the existing JavaScript client. Both examples run without the simulator tabs or workspace database.
+To preview automations in another browser app, copy the self-contained [`automation/` folder](automation/). Run `python3 -m http.server 8000 --directory automation` from the repository root to try its [HTML demo](automation/index.html). See [AUTOMATION_README.md](AUTOMATION_README.md) for the API and a stateful alternative using the Playtest client.
 
 ## Command routing
 

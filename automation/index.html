@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avrae · Automation preview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="die" viewBox="0 0 48 52" fill="none" aria-hidden="true">
+        <path fill="currentColor" d="m24 1 22 12v26L24 51 2 39V13z"/>
+        <path stroke="white" stroke-width="1.6" stroke-linejoin="round"
+              d="M24 3 10 33h28L24 3ZM3 14l21 35 21-35H3Zm0 24 7-5m28 0 7 5"/>
+      </svg>
+      <div>
+        <div class="brand">Avrae</div>
+        <h1>Automation preview</h1>
+      </div>
+      <span id="status" role="status" data-state="loading">Starting engine</span>
+    </header>
+    <p id="serve" hidden>Serve this folder over HTTP with <code>python3 -m http.server 8000</code>
+      and open <a href="http://localhost:8000/">localhost:8000</a>. The worker needs a web server.</p>
+    <script>if (location.protocol === "file:") document.querySelector("#serve").hidden = false;</script>
+    <noscript>Enable JavaScript to run the preview.</noscript>
+    <div class="panes">
+      <form id="input" class="panel">
+        <div class="panel-head">
+          <h2><label for="nodes">Automation JSON</label></h2>
+          <select id="example" aria-label="Load example">
+            <option value="fire">Fire damage</option>
+            <option value="dice">Rolled damage</option>
+            <option value="attack">Attack roll</option>
+            <option value="ward">Temporary HP</option>
+            <option value="custom" disabled>Custom</option>
+          </select>
+        </div>
+        <div class="editor">
+          <pre id="numbers" aria-hidden="true"></pre>
+          <textarea id="nodes" aria-label="Automation JSON" spellcheck="false" wrap="off"
+            autocomplete="off" autocapitalize="off" required></textarea>
+        </div>
+        <div class="actions">
+          <label for="hp">Target HP</label>
+          <input id="hp" value="12" type="number" required min="0" step="1" inputmode="numeric">
+          <button id="run" type="submit">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 1 15 8 3 15Z"/></svg>
+            Run
+          </button>
+        </div>
+      </form>
+      <section class="panel output" aria-labelledby="result-title">
+        <div class="panel-head">
+          <h2 id="result-title">Result</h2>
+          <span id="feedback" role="status"></span>
+        </div>
+        <div id="result" hidden>
+          <div class="health">
+            <div class="label">Sentinel · Hit points</div>
+            <div class="score">
+              <span id="before"></span><span class="arrow">→</span><strong id="after"></strong>
+              <span id="delta"></span>
+            </div>
+            <div class="bar"><div id="remaining"></div></div>
+          </div>
+          <div class="modes" role="group" aria-label="Output view">
+            <button type="button" data-view="embed" aria-pressed="true">Embed</button>
+            <button type="button" data-view="result" aria-pressed="false">Result tree</button>
+            <button type="button" data-view="all" aria-pressed="false">Full JSON</button>
+          </div>
+          <article id="embed"></article>
+          <pre id="json" tabindex="0" hidden></pre>
+        </div>
+        <div id="message" role="status">Loading Avrae in your browser…</div>
+      </section>
+    </div>
+    <footer>Each run starts a fresh encounter with Mira as the caster and Sentinel as the target.</footer>
+  </main>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

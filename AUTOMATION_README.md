@@ -2,144 +2,36 @@
 
 Send your editor’s automation data to a Web Worker and render the result in your own UI. Both examples run Avrae’s Python code locally through Pyodide, without Discord, a backend application or the simulator’s workflow editor.
 
-| What your tool needs | Use | Copy from [`dist/engine/`](dist/engine/) |
+| What your tool needs | Use | Copy this directory |
 | --- | --- | --- |
-| Preview a node array, inspect the result of each effect and start fresh on every run | [Direct preview](#direct-preview) | `runtime/` and `python-dependencies.zip` |
-| Test commands, spend slots, choose targets, keep effects and use granted actions across turns | [Playtest client](#playtest-client) | The entire directory, including `client.js`, `worker.js` and `simulator-adapter.zip` |
+| Preview an automation array, inspect each effect and start fresh on every run | [Direct preview](#direct-preview) | [`automation/`](automation/) |
+| Test commands, spend slots, choose targets, keep effects and use granted actions across turns | [Playtest client](#playtest-client) | [`dist/engine/`](dist/engine/) |
 
-The `simulate()` API below is example code for your app. The repository ships [`createEngine()`](dist/engine/client.js) for the Playtest route. These examples use the engine from simulator v0.1.117, unchanged in v0.1.118, with Avrae v4.2.96 and Pyodide 0.27.7. Pin the files to the same revision when integrating.
-
-## Try either example
-
-1. Start with an empty directory for your test page. Inside it, create `engine/` and copy the files for your chosen route into it, preserving the `runtime/` subdirectory.
-2. Save the JavaScript files from that section beside `engine/`. Use one example per directory. Save the following as `index.html`.
-3. Run `python3 -m http.server 8000` in the test directory, open [localhost](http://localhost:8000/) and check the browser console. Both examples take Sentinel from **12 HP to 8 HP**.
-
-```html
-<!doctype html>
-<title>Avrae automation test</title>
-<p>Open the console to see the result.</p>
-<script type="module" src="./demo.js"></script>
-```
-
-Serve the page and assets from the same origin over HTTP or HTTPS. If your app uses a bundler, keep the engine files as static assets with their original names. The worker loads JavaScript, WebAssembly, the standard library, SSL packages and ZIP files by relative URL.
+Both routes use Avrae v4.2.96 and Pyodide 0.27.7. Keep the files for your chosen route at the same revision. Serve them from the same origin as your page over HTTP or HTTPS, preserving the relative URLs.
 
 ## Direct preview
 
-Pass the **automation array** from an action or spell as `nodes` in `simulate(nodes, hp)`. The target starts with `hp` hit points, defaulting to 12. For an exported action, pass `action.automation`. For a simulator library record, pass `record.data.automation`. The result contains the target’s remaining HP, an embed and the native result tree. For example, a damage node records the damage roll under `damage_roll`.
+Copy [`automation/`](automation/) into your static site. The folder includes its own runtime, [JavaScript module](automation/preview.js), [worker](automation/automation-worker.js) and [HTML demo](automation/index.html). To try it from the repository root, run the following command and open [localhost](http://localhost:8000/).
 
-### demo.js
-
-```js
-import {simulate, close} from "./preview.js";
-
-try {
-  const value = await simulate([{
-    type: "target", target: "each",
-    effects: [{type: "damage", damage: "4 [fire]"}]
-  }]);
-  console.log(value.hp, value.embed, value.result);
-  if (value.hp !== 8) throw new Error("Unexpected result");
-} finally {
-  close();
-}
+```sh
+python3 -m http.server 8000 --directory automation
 ```
 
-### preview.js
-
-This module starts one worker. It associates each response with the right promise and closes the worker on a timeout. In an editor, call `simulate` repeatedly and call `close()` when disposing of the editor.
+The demo starts with 4 fire damage against a target with 12 HP. Edit the JSON or choose a sample and press **Run** to see the embed, result tree and full response. To use the API from your own ES module beside the folder, import `simulate` directly.
 
 ```js
-const worker = new Worker(new URL("./automation-worker.js", import.meta.url));
-const pending = new Map();
-let sequence = 0;
-let failure;
+import {simulate, close} from "./automation/preview.js";
 
-export function close(error = new Error("Preview closed")) {
-  failure = error;
-  worker.terminate();
-  for (const call of pending.values()) {
-    clearTimeout(call.timer);
-    call.reject(error);
-  }
-  pending.clear();
-}
-
-worker.onerror = event => close(new Error(event.message));
-worker.onmessage = ({data: {id, value, error}}) => {
-  const call = pending.get(id);
-  if (!call) return;
-  pending.delete(id);
-  clearTimeout(call.timer);
-  if (error) call.reject(new Error(error));
-  else call.resolve(value);
-};
-
-export function simulate(nodes, hp = 12) {
-  return new Promise((resolve, reject) => {
-    if (failure) return reject(failure);
-    const id = ++sequence;
-    worker.postMessage({id, input: {nodes, hp}});
-    const timer = setTimeout(() => close(new Error("Preview timed out")), 60000);
-    pending.set(id, {resolve, reject, timer});
-  });
-}
+const nodes = [{
+  type: "target", target: "each",
+  effects: [{type: "damage", damage: "4 [fire]"}]
+}];
+const {hp, embed, result} = await simulate(nodes, 12);
+console.log(hp, embed, result); // 8 HP, the Avrae embed and the native result tree
+close(); // For a single preview. An editor can keep the worker alive.
 ```
 
-### automation-worker.js
-
-The worker loads the Python archive once and queues requests. Each call builds a fresh in-memory battle. The input crosses into Python as JSON. The Python source stays fixed.
-
-```js
-importScripts("./engine/runtime/pyodide.js");
-
-async function boot() {
-  const indexURL = new URL("./engine/runtime/", self.location.href).href;
-  const py = await loadPyodide({indexURL});
-  await py.loadPackage("ssl");
-  const zip = await fetch("./engine/python-dependencies.zip");
-  if (!zip.ok) throw new Error("Missing Python dependencies");
-  py.unpackArchive(await zip.arrayBuffer(), "zip", {extractDir: "/avrae"});
-  py.runPython(`
-import sys, json
-sys.path.insert(0, "/avrae")
-from engine import Battle
-import disnake
-from cogs5e.models.automation import Automation
-from cogs5e.utils.actionutils import run_automation
-from utils.argparser import argparse
-
-async def preview(raw):
-    req = json.loads(raw)
-    battle = Battle()
-    caster = battle.actor("Mira")
-    target = battle.actor("Sentinel", hp=req["hp"], player=False)
-    embed = disnake.Embed(title="Preview")
-    result = await run_automation(
-        battle.ctx, embed, argparse(""), caster,
-        Automation.from_data(req["nodes"]), [target], battle.combat
-    )
-    return json.dumps({"hp": target.hp, "embed": embed.to_dict(),
-                       "result": result.to_dict()})
-`);
-  return py;
-}
-
-let ready;
-let queue = Promise.resolve();
-self.onmessage = ({data: {id, input}}) => {
-  queue = queue.then(async () => {
-    try {
-      const py = await (ready ??= boot());
-      py.globals.set("request_json", JSON.stringify(input));
-      const json = await py.runPythonAsync("await preview(request_json)");
-      self.postMessage({id, value: JSON.parse(json)});
-    } catch (error) {
-      self.postMessage({id, error: String(error)});
-    }
-  });
-};
-```
+For a full action or spell definition, pass `action.automation`. For a simulator library record, pass `record.data.automation`. Keep the worker alive across previews and call `close()` when disposing of your editor. The [API reference](automation/README.md) covers inputs, results, errors and deployment.
 
 ### Adapt the preview
 
@@ -150,6 +42,15 @@ self.onmessage = ({data: {id, input}}) => {
 ## Playtest client
 
 Use this route to keep an encounter alive. Copy [`dist/engine/`](dist/engine/) as `engine/` and save `demo.js` beside it. The client starts the bundled worker and serializes requests. The server and channel IDs identify the local conversation. The user owns the sheet, and `automationIds` links the sheet to the action by record ID.
+
+Create an `index.html` beside `demo.js`, run `python3 -m http.server 8000` in that directory, then open [localhost](http://localhost:8000/) and check the browser console.
+
+```html
+<!doctype html>
+<title>Avrae automation test</title>
+<p>Open the console to see the result.</p>
+<script type="module" src="./demo.js"></script>
+```
 
 ### demo.js for Playtest
 
@@ -249,8 +150,10 @@ Then add this block **after the Spark check**, inside the same `try`. Sentinel g
 
 ## Where to change the integration
 
-Start in your host JavaScript for rendering and input mapping. If you need a new operation on the existing worker, add a client method in [`client.js`](dist/engine/client.js) using `send` and a matching branch in [`bridge.dispatch`](engine/bridge.py). [`worker.js`](dist/engine/worker.js) already forwards operations and JSON. For new Python modules, update `MODULES` in [`engine/build.py`](engine/build.py).
+Start in your host JavaScript for rendering and input mapping. The direct preview builds its battle in [`automation/automation-worker.js`](automation/automation-worker.js). When upgrading dependencies, copy the matching `dist/engine/runtime/`, `dist/engine/python-dependencies.zip` and `engine/notices/` into `automation/`. Run `node --test checks/direct_automation.mjs` to check asset parity and run the copied API in isolation.
 
-Run `python3 engine/build.py` from the repository root after adapter changes, then `npm test`. For focused examples, see [selection and cancellation](checks/selection.py), [action resource updates](checks/sheet_attack_writeback.py), [spell slots](checks/sheet_cast_slot_writeback.py) and [effect buttons](checks/sheet_effect_button_writeback.py). The [dispatch design](DESIGN.md#text-command-dispatch) explains where commands enter the native runners.
+For the Playtest client, start with [the dispatch design](DESIGN.md#text-command-dispatch). If you need a new operation on the existing worker, add a client method in [`client.js`](dist/engine/client.js) using `send` and a matching branch in [`bridge.dispatch`](engine/bridge.py). [`worker.js`](dist/engine/worker.js) already forwards operations and JSON. For new Python modules, update `MODULES` in [`engine/build.py`](engine/build.py).
+
+Run `python3 engine/build.py` from the repository root after adapter changes, then `npm test`. For focused examples, see [selection and cancellation](checks/selection.py), [action resource updates](checks/sheet_attack_writeback.py), [spell slots](checks/sheet_cast_slot_writeback.py) and [effect buttons](checks/sheet_effect_button_writeback.py).
 
 Before distributing a build, review the [Avrae license](engine/notices/avrae-GPL-3.0.txt), [third-party notices](engine/notices/) and [SRD attribution](dist/fixtures/srd51-attribution.txt) for the files you include.
